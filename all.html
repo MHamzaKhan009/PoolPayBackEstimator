@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ultra Modern Pool ROI Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #87CEEB, #B0E0E6);
+    }
+
+    .container {
+      max-width: 750px;
+      margin: 50px auto;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(15px);
+      border-radius: 30px;
+      padding: 60px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+      font-size: 42px;
+      text-align: center;
+      margin-bottom: 50px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #FFD700, #FFEA00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    label {
+      font-weight: 600;
+      margin-top: 15px;
+      display: block;
+      color: #333;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 16px 22px;
+      margin-top: 10px;
+      border-radius: 20px;
+      border: none;
+      outline: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      font-size: 16px;
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    input:focus {
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+      transform: scale(1.02);
+    }
+
+    .calculate-btn {
+      background: linear-gradient(90deg, #FFD700, #FFC107);
+      border-radius: 25px;
+      padding: 18px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      margin-top: 30px;
+      width: 100%;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .calculate-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    }
+
+    .output {
+      margin-top: 50px;
+      text-align: center;
+    }
+
+    .roi-value {
+      font-size: 48px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #FFD700, #FFEA00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+    }
+
+    .home-value {
+      font-size: 28px;
+      font-weight: 600;
+      color: #333;
+      margin-top: 15px;
+    }
+
+    .state-name {
+      font-size: 20px;
+      font-weight: 600;
+      color: #333;
+      margin-top: 10px;
+    }
+
+    .benefits {
+      margin-top: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .benefit-card {
+      position: relative;
+      width: 100%;
+      background: rgba(255,255,255,0.9);
+      border: 2px solid #FFD700;
+      border-radius: 25px;
+      padding: 20px 30px;
+      font-weight: 600;
+      font-size: 18px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+
+    .benefit-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #FFD700, #FFC107);
+      border-radius: 25px;
+      z-index: 0;
+      transition: width 1.5s ease;
+    }
+
+    .benefit-card span {
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 700px) {
+      .container {
+        padding: 40px 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Ultra Modern Pool ROI Calculator</h1>
+    
+    <label for="zipcode">Your Pin Code / Zip Code</label>
+    <input type="text" id="zipcode" placeholder="Enter your area code">
+
+    <label for="budget">Your Planned Budget ($)</label>
+    <input type="number" id="budget" placeholder="Enter your investment (min $35,000)">
+
+    <label for="poolType">Select Pool Type</label>
+    <select id="poolType">
+      <option value="concrete">Concrete</option>
+      <option value="fiberglass">Fiberglass</option>
+      <option value="vinyl">Vinyl</option>
+    </select>
+
+    <button class="calculate-btn" onclick="calculateROI()">Calculate ROI</button>
+
+    <div class="output">
+      <div class="roi-value" id="roiValue">$0 ROI</div>
+      <div class="home-value" id="homeValue">Estimated Home Value Increase: $0</div>
+      <div class="state-name" id="stateName">State: N/A</div>
+      
+      <div class="benefits" id="benefits">
+        <!-- Benefit cards appear here -->
+      </div>
+    </div>
+  </div>
+
+<script>
+  const zipStates = {
+    "89440": "Virginia",
+    "10001": "New York",
+    "90210": "California",
+    "33101": "Florida",
+    "60601": "Illinois",
+    "75052": "Texas"
+    // Add more zip codes as needed
+  };
+
+  function calculateROI() {
+    const zipcode = document.getElementById('zipcode').value.trim();
+    const budget = parseFloat(document.getElementById('budget').value);
+    const poolType = document.getElementById('poolType').value;
+
+    const zipRegex = /^\d{5}$/;
+    if (!zipRegex.test(zipcode) || !zipStates.hasOwnProperty(zipcode)) {
+      alert("Please enter a valid US Zip Code.");
+      return;
+    }
+
+    if (!budget || budget < 35000) {
+      alert("Minimum budget for pool installation is $35,000.");
+      return;
+    }
+
+    const state = zipStates[zipcode];
+    document.getElementById('stateName').innerText = `State: ${state}`;
+
+    let multiplier = 2.4;
+    if(poolType === 'concrete') multiplier = 2.5;
+    if(poolType === 'fiberglass') multiplier = 2.2;
+    if(poolType === 'vinyl') multiplier = 2;
+
+    const homeIncrease = Math.round(budget * multiplier);
+    const roi = Math.round((homeIncrease / budget) * 100);
+
+    document.getElementById('roiValue').innerText = `ROI: ${roi}%`;
+    document.getElementById('homeValue').innerText = `Estimated Home Value Increase: $${homeIncrease.toLocaleString()}`;
+
+    const benefitsContainer = document.getElementById('benefits');
+    benefitsContainer.innerHTML = '';
+
+    const benefits = [
+      {text: 'Entertainment & Social Space 🎉', percent: 80},
+      {text: 'Private Family Oasis 🏖️', percent: 80},
+      {text: 'Property Value Boost 📈', percent: 100},
+      {text: 'Luxury & Relaxation 🌴', percent: 80},
+      {text: 'Health & Fitness Benefits 💪', percent: 80},
+      {text: 'Year-Round Enjoyment & Happiness 😍', percent: 80}
+    ];
+
+    benefits.forEach(b => {
+      const card = document.createElement('div');
+      card.className = 'benefit-card';
+      card.innerHTML = `<span>${b.text} : ${b.percent}%</span><div class="benefit-progress"></div>`;
+      benefitsContainer.appendChild(card);
+
+      setTimeout(() => {
+        card.querySelector('.benefit-progress').style.width = b.percent + '%';
+      }, 100);
+    });
+  }
+</script>
+</body>
+</html>
